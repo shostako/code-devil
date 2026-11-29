@@ -1,60 +1,28 @@
 "use client";
 
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback } from "react";
 import Link from "next/link";
 import SearchBar from "@/components/ui/SearchBar";
-import { createClient } from "@/lib/supabase/client";
 import type { Entry, Language } from "@/types/entry";
 
-interface SearchResult extends Entry {
+// 検索に使う項目だけ。データはサーバー側でデータ層（lib/data.ts）から取って渡す
+export type SearchEntry = Pick<
+  Entry,
+  "id" | "slug" | "name" | "language_id" | "short_desc" | "sarcastic_title" | "tags"
+>;
+
+interface SearchResult extends SearchEntry {
   languageName: string;
   languageSlug: string;
 }
 
-export default function GlobalSearch() {
+interface GlobalSearchProps {
+  entries: SearchEntry[];
+  languages: Pick<Language, "id" | "slug" | "name">[];
+}
+
+export default function GlobalSearch({ entries: allEntries, languages }: GlobalSearchProps) {
   const [query, setQuery] = useState("");
-  const [allEntries, setAllEntries] = useState<Entry[]>([]);
-  const [languages, setLanguages] = useState<Language[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-
-  // データ取得
-  useEffect(() => {
-    async function fetchData() {
-      try {
-        const supabase = createClient();
-
-        // エントリと言語を並行取得
-        const [entriesRes, languagesRes] = await Promise.all([
-          supabase
-            .from("entries")
-            .select("*")
-            .eq("is_published", true)
-            .order("name"),
-          supabase
-            .from("languages")
-            .select("*")
-            .order("name"),
-        ]);
-
-        if (entriesRes.error) {
-          console.error("Failed to fetch entries:", entriesRes.error);
-        } else {
-          setAllEntries(entriesRes.data as unknown as Entry[]);
-        }
-
-        if (languagesRes.error) {
-          console.error("Failed to fetch languages:", languagesRes.error);
-        } else {
-          setLanguages(languagesRes.data as unknown as Language[]);
-        }
-      } catch (error) {
-        console.error("Failed to fetch data:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    }
-    fetchData();
-  }, []);
 
   // 言語情報を取得
   const getLanguageInfo = useCallback(
@@ -109,11 +77,7 @@ export default function GlobalSearch() {
       {/* Search Results */}
       {query && (
         <div className="mt-4 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 shadow-lg">
-          {isLoading ? (
-            <div className="p-4 text-center text-gray-500 dark:text-gray-400">
-              読み込み中...
-            </div>
-          ) : searchResults.length === 0 ? (
+          {searchResults.length === 0 ? (
             <div className="p-4 text-center text-gray-500 dark:text-gray-400">
               「{query}」に一致する結果が見つかりません
             </div>

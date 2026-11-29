@@ -4,7 +4,7 @@
  */
 
 import * as mockData from "./mockData";
-import type { Entry, Language, Category } from "@/types/entry";
+import type { Entry, Language, LanguageWithCount, Category } from "@/types/entry";
 
 // Supabaseが設定されているかチェック
 function isSupabaseConfigured(): boolean {
@@ -20,6 +20,17 @@ export async function getLanguages(): Promise<Language[]> {
     return getSupabaseLanguages();
   }
   return mockData.languages;
+}
+
+export async function getLanguagesWithCount(): Promise<LanguageWithCount[]> {
+  if (isSupabaseConfigured()) {
+    const { getLanguagesWithCount: getSupabaseLanguagesWithCount } = await import("./supabase/queries");
+    return getSupabaseLanguagesWithCount();
+  }
+  return mockData.languages.map((lang) => ({
+    ...lang,
+    entryCount: mockData.getEntriesByLanguage(lang.slug).length,
+  }));
 }
 
 export async function getLanguageBySlug(slug: string): Promise<Language | undefined> {

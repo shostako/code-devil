@@ -37,6 +37,10 @@ export interface Language {
   created_at: string;
 }
 
+export interface LanguageWithCount extends Language {
+  entryCount: number;
+}
+
 export interface Category {
   id: string;
   language_id: string;

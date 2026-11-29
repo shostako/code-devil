@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getLanguages } from "@/lib/supabase/queries";
+import { getLanguages } from "@/lib/data";
 
 export async function GET() {
   const languages = await getLanguages();
