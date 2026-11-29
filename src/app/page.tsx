@@ -1,11 +1,20 @@
 import Link from "next/link";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
-import GlobalSearch from "@/components/search/GlobalSearch";
-import { getLanguagesWithCount } from "@/lib/supabase/queries";
+import GlobalSearch, { type SearchEntry } from "@/components/search/GlobalSearch";
+import { getAllEntries, getLanguagesWithCount } from "@/lib/data";
 
 export default async function Home() {
-  const languages = await getLanguagesWithCount();
+  const [languages, allEntries] = await Promise.all([
+    getLanguagesWithCount(),
+    getAllEntries(),
+  ]);
+  // 検索に使う項目だけをクライアントへ渡す
+  const searchEntries: SearchEntry[] = allEntries.map(
+    ({ id, slug, name, language_id, short_desc, sarcastic_title, tags }) => ({
+      id, slug, name, language_id, short_desc, sarcastic_title, tags,
+    })
+  );
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
@@ -24,7 +33,10 @@ export default async function Home() {
             皮肉を交えてお届けします。
           </p>
           {/* Global Search */}
-          <GlobalSearch />
+          <GlobalSearch
+            entries={searchEntries}
+            languages={languages.map(({ id, slug, name }) => ({ id, slug, name }))}
+          />
         </section>
 
         {/* Language Selection */}

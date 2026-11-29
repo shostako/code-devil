@@ -1,5 +1,5 @@
 import { createClient } from "./server";
-import type { Entry, Language, Category, Tag } from "@/types/entry";
+import type { Entry, Language, LanguageWithCount, Category, Tag } from "@/types/entry";
 
 // Entry with relations
 interface EntryWithRelations extends Entry {
@@ -28,10 +28,6 @@ function transformEntry(row: Record<string, unknown>): Entry {
     created_at: row.created_at as string,
     updated_at: row.updated_at as string,
   };
-}
-
-export interface LanguageWithCount extends Language {
-  entryCount: number;
 }
 
 export async function getLanguages(): Promise<Language[]> {
